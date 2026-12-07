@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMEZONE - Home</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0f0f1a;color:#fff}
+  a{color:#fff;text-decoration:none}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;background:#17172a;position:sticky;top:0}
+  .logo{font-size:22px;font-weight:bold;color:#ff3b6b}
+  .logo span{color:#00e5ff}
+  nav a{margin-left:20px;font-size:15px}
+  nav a:hover{color:#ff3b6b}
+  .btn{background:#ff3b6b;padding:9px 16px;border-radius:20px;font-weight:bold;border:none;cursor:pointer;color:#fff}
+  .hero{padding:70px 5%;text-align:center;background:linear-gradient(180deg,#17172a,#0f0f1a)}
+  .hero h1{font-size:42px;line-height:1.2}
+  .hero h1 span{color:#00e5ff}
+  .hero p{color:#bbb;margin:15px 0 25px}
+  .hero input{padding:12px;width:280px;max-width:80%;border-radius:20px 0 0 20px;border:none;outline:none;color:#000}
+  .hero button{padding:12px 18px;border:none;border-radius:0 20px 20px 0;background:#00e5ff;font-weight:bold;cursor:pointer}
+  .section{padding:40px 5%}
+  .section h2{margin-bottom:18px;font-size:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+  .card{background:#1d1d33;border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
+  .card:hover{transform:translateY(-5px)}
+  .card img{width:100%;height:140px;object-fit:cover}
+  .card-body{padding:12px}
+  .card-body h3{font-size:17px}
+  .card-body p{font-size:13px;color:#aaa;margin:6px 0}
+  .tag{display:inline-block;background:#2a2a4a;padding:4px 10px;border-radius:12px;font-size:12px;margin-right:5px}
+  .price{color:#00e5ff;font-weight:bold}
+  .tabs{margin-bottom:15px}
+  .tabs button{background:#222;padding:8px 15px;border:none;border-radius:20px;color:#fff;cursor:pointer;margin-right:8px}
+  .tabs button.active{background:#ff3b6b}
+  footer{text-align:center;padding:25px;color:#888;background:#17172a;margin-top:20px;font-size:14px}
+  @media(max-width:600px){.hero h1{font-size:30px} nav{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GAME<span>ZONE</span></div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Games</a>
+    <a href="#">New</a>
+    <a href="#">Top Rated</a>
+  </nav>
+  <button class="btn" onclick="alert('Login coming soon!')">Login</button>
+</header>
+
+<section class="hero">
+  <h1>Play The Best Games.<br><span>All In One Place.</span></h1>
+  <p>Discover new games, play free demos, and join millions of gamers.</p>
+  <div>
+    <input type="text" id="searchInput" placeholder="Search games... e.g GTA, 【entity-FIFA¦canonical_name=FIFA】">
+    <button onclick="searchGame()">Search</button>
+  </div>
+  <p id="searchResult" style="margin-top:12px;color:#00e5ff"></p>
+</section>
+
+<section class="section">
+  <h2>🔥 Trending Now</h2>
+  <div class="tabs">
+    <button class="active" onclick="filterGames('all',this)">All</button>
+    <button onclick="filterGames('action',this)">Action</button>
+    <button onclick="filterGames('racing',this)">Racing</button>
+    <button onclick="filterGames('sports',this)">Sports</button>
+  </div>
+
+  <div class="grid" id="gameGrid">
+    <!-- Cards will load from JS -->
+  </div>
+</section>
+
+<section class="section" style="background:#17172a;border-radius:15px;margin:0 5%;text-align:center">
+  <h2>Join 2M+ Gamers</h2>
+  <p style="color:#aaa;margin:10px 0 18px">Get free games every week in your inbox.</p>
+  <input type="email" id="emailInput" placeholder="Your email" style="padding:11px;border-radius:20px;border:none;width:240px;max-width:80%">
+  <button class="btn" onclick="joinNow()">Join Free</button>
+  <p id="joinMsg" style="margin-top:10px;color:#00e5ff"></p>
+</section>
+
+<footer>
+  © 2026 GAMEZONE • Made for Gamers • <a href="#" style="color:#00e5ff">Contact</a>
+</footer>
+
+<script>
+  const games = [
+    {name:"Shadow Strike", cat:"action", price:"Free", img:"https://via.placeholder.com/400x220/FF3B6B/fff?text=Shadow+Strike", desc:"Action • 4.8 ★"},
+    {name:"Speed Legends", cat:"racing", price:"$19.99", img:"https://via.placeholder.com/400x220/00E5FF/000?text=Speed+Legends", desc:"Racing • 4.7 ★"},
+    {name:"Street Football 26", cat:"sports", price:"$29.99", img:"https://via.placeholder.com/400x220/22C55E/fff?text=Street+Football", desc:"Sports • 4.9 ★"},
+    {name:"Zombie Nights", cat:"action", price:"Free", img:"https://via.placeholder.com/400x220/9333EA/fff?text=Zombie+Nights", desc:"Action • 4.6 ★"},
+    {name:"Drift King", cat:"racing", price:"Free", img:"https://via.placeholder.com/400x220/F59E0B/fff?text=Drift+King", desc:"Racing • 4.5 ★"},
+    {name:"Galaxy Wars", cat:"action", price:"$9.99", img:"https://via.placeholder.com/400x220/3B82F6/fff?text=Galaxy+Wars", desc:"Action • 4.8 ★"},
+  ];
+
+  function showGames(filter="all"){
+    const grid = document.getElementById("gameGrid");
+    grid.innerHTML = "";
+    games.filter(g => filter==="all" || g.cat===filter).forEach(g=>{
+      grid.innerHTML += `
+        <div class="card" onclick="playGame('${g.name}')">
+          <img src="${g.img}" alt="${g.name}">
+          <div class="card-body">
+            <h3>${g.name}</h3>
+            <p>${g.desc}</p>
+            <span class="tag">${g.cat}</span>
+            <span class="price">${g.price}</span>
+          </div>
+        </div>`;
+    });
+  }
+
+  function filterGames(cat, btn){
+    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    showGames(cat);
+  }
+
+  function searchGame(){
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const found = games.filter(g=>g.name.toLowerCase().includes(q));
+    document.getElementById("searchResult").innerText = 
+      found.length ? `Found: ${found.map(f=>f.name).join(", ")}` : "No game found, try Shadow Strike";
+  }
+
+  function playGame(name){
+    alert(name + " - Starting demo...");
+  }
+
+  function joinNow(){
+    const email = document.getElementById("emailInput").value;
+    document.getElementById("joinMsg").innerText = email.includes("@") ? "Welcome! Check your email 🎮" : "Enter valid email abeg";
+  }
+
+  showGames();
+</script>
+
+</body>
+</html>
